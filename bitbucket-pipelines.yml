@@ -1,0 +1,11 @@
+image: python:3.11-slim
+
+pipelines:
+  default:
+    - step:
+        name: Run Assay Unit Tests & Generate MAS Evidence Pack
+        script:
+          - python3 -m unittest discover -s tests -v
+          - python3 run_demo.py
+        artifacts:
+          - outputs/**

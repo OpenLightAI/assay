@@ -1,0 +1,20 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment variables & secrets (NEVER commit API keys or bank credentials)
+.env
+.env.*
+!.env.example
+
+# macOS / IDE files
+.DS_Store
+.vscode/
+.idea/
+
+# Keep sample outputs tracked if desired, or ignore temporary scratch outputs
+outputs/*.tmp
