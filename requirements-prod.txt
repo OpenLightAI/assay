@@ -2,7 +2,7 @@
 # Use CPU-only PyTorch wheel to keep Docker image lean (~600MB vs 3.5GB CUDA)
 --extra-index-url https://download.pytorch.org/whl/cpu
 
-torch==2.8.0+cpu
+torch==2.15.0+cpu
 numpy==2.0.2
 reportlab==5.0.1
 pypdf==6.21.1
