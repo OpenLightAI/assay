@@ -2,7 +2,7 @@
 # Runs `NumPyOpenLightAssayEngine` (~65 MB RAM, ~120 MB Docker image)
 # Loads `openlight_assay_net_weights.json` (11 KB) + `calibration.json` + `case_library_signatures.json`
 
-numpy==2.0.2
+numpy==2.5.5
 reportlab==5.0.1
 pypdf==6.21.1
 Jinja2==3.1.6
