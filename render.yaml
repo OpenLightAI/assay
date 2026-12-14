@@ -1,0 +1,46 @@
+# ==============================================================================
+# OpenLight / Assay — Render Blueprint ($0/mo Minimal Singapore Edition)
+# Deploy directly from GitHub: https://dashboard.render.com/blueprints
+# Uses Dockerfile.minimal (Pure NumPy, ~65 MB RAM) -> fits Render 512 MB Free tier
+# ==============================================================================
+
+services:
+  - type: web
+    name: openlight-assay-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.minimal
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASSAY_PROFILE
+        value: minimal
+      - key: ASSAY_REQUIRE_AUTH
+        value: "1"
+      - key: ASSAY_ALLOW_LOCAL_TARGETS
+        value: "0"
+      - key: ASSAY_ENABLE_DEMO_ROUTES
+        value: "0"
+      - key: ASSAY_BOOT_DEMO_RUN
+        value: "0"
+      - key: ASSAY_API_KEY
+        generateValue: true
+      - key: ASSAY_ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_SYNC_ON_BOOT
+        value: "1"
+      - key: AWS_REGION
+        value: auto
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

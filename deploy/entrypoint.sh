@@ -15,7 +15,7 @@ case "$MODE" in
   api)
     exec python -m assay.server \
       --host "${ASSAY_HOST:-0.0.0.0}" \
-      --port "${ASSAY_PORT:-8080}" \
+      --port "${PORT:-${ASSAY_PORT:-8080}}" \
       --output-dir "${ASSAY_OUTPUT_DIR:-/app/outputs}" \
       --no-boot-demo \
       "$@"
