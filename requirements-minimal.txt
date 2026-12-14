@@ -9,5 +9,5 @@ Jinja2==3.1.6
 pillow==11.3.0
 
 # Compatible with Cloudflare R2 (via S3_ENDPOINT_URL) & Neon Free Postgres (via DATABASE_URL)
-boto3>=1.35.0,<2.0.0
+boto3>=1.44.23,<2.0.0
 psycopg[binary]>=3.2.0,<4.0.0
