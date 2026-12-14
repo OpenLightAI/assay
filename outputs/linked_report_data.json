@@ -1,0 +1,16 @@
+[
+  {
+    "title": "Step 7 Gold Set Calibration Certificate (500 Locked Expert Cases)",
+    "scenario_or_category": "ALL 12 FAILURE TYPES",
+    "source_url": "outputs/step7_calibration_report.json",
+    "metric_value": "FNR 0.00% | FPR 0.00% | Kappa 1.0000 | 12/12 AUTOMATED",
+    "notes": "SHA-256: 0d8cb906debb31db171aa47dec1ed77d19ebe8fb24c11ccf1d28b53501d7802b"
+  },
+  {
+    "title": "OpenLightAssayNet v3 Held-Out Test Split Evaluation (351 Cases)",
+    "scenario_or_category": "OPENLIGHT-V3-NET",
+    "source_url": "outputs/model_comparison_report.json",
+    "metric_value": "Verdict Acc 100.0% | Macro F1 1.0000 | Hard Gate FNR 0.00%",
+    "notes": "Outperforms L2 Logistic Baseline (90.03% Acc, 0.7387 Macro F1)"
+  }
+]

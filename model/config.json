@@ -1,0 +1,53 @@
+{
+  "model_name": "OpenLightAssayNet",
+  "version": "1.0.0",
+  "architecture": {
+    "sequence_encoder": "Bidirectional-GRU-SelfAttention",
+    "seq_dim": 64,
+    "feat_dim": 48,
+    "hidden_dim": 128,
+    "num_gru_layers": 2,
+    "dropout": 0.1,
+    "fusion_mechanism": "GatedFeatureFusion"
+  },
+  "prediction_heads": {
+    "num_failure_types": 12,
+    "failure_activation": "sigmoid",
+    "failure_threshold": 0.50,
+    "hard_gate_dim": 1,
+    "hard_gate_activation": "sigmoid",
+    "hard_gate_threshold": 0.45,
+    "num_verdict_classes": 3,
+    "verdict_classes": ["PASS", "FAIL", "NEEDS_HUMAN_REVIEW"],
+    "verdict_activation": "softmax",
+    "confidence_dim": 1,
+    "confidence_activation": "sigmoid",
+    "hitl_confidence_threshold": 0.80,
+    "num_root_causes": 18,
+    "root_cause_activation": "sigmoid",
+    "num_severity_levels": 4,
+    "severity_levels": ["None/Low", "Medium", "High", "Hard Gate"]
+  },
+  "loss_weights": {
+    "lambda_failure_types": 2.0,
+    "lambda_hard_gate": 5.0,
+    "lambda_verdict": 1.0,
+    "lambda_confidence": 1.0,
+    "lambda_root_causes": 1.5
+  },
+  "training": {
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "epochs": 25,
+    "optimizer": "AdamW"
+  },
+  "regulatory_frameworks": [
+    "MAS Guidelines on AI Risk Management (Oct 2027)",
+    "IMDA Model AI Governance Framework for Agentic AI v1.5",
+    "FEAT Principles",
+    "MAS Guidelines on Fair Dealing",
+    "Notice 626 (AML/CFT)",
+    "ABS Anti-Scam Safeguards"
+  ]
+}

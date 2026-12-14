@@ -1,0 +1,15 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+!deploy/.env.production.example
+google_drive_pack/
+openlight-library/
+*.pdf
+!openlight/*.pdf
+.DS_Store
+tests/

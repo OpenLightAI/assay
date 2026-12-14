@@ -1,0 +1,14 @@
+{
+  "dataset_suite": "OpenLight Case Library Training Corpus (CASE LIBRARY / openlight-library)",
+  "source_directory": "/Users/luke/Downloads/Torke/CASE LIBRARY ",
+  "total_library_training_dialogues": 1964,
+  "worked_examples_dialogues": 910,
+  "borderline_and_tough_tactics_dialogues": 227,
+  "scenarios_expanded_dialogues": 562,
+  "rules_fails_and_not_fails_dialogues": 265,
+  "standard_checks_ingested": 15,
+  "mdm_tan_checks_ingested": 18,
+  "skeleton_scenario_checks_ingested": 26,
+  "later_scenarios_ingested": 11,
+  "candidate_checks_ingested": 41
+}

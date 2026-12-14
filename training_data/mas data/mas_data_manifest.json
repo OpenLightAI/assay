@@ -1,0 +1,30 @@
+{
+  "dataset_collection": "Complete 42-Instrument MAS / IMDA / ABS / PDPC / MHA / LIA / FIDReC / MoneySense Regulatory Corpus & Grounded Training Data",
+  "directory": "/Users/luke/Downloads/Torke/training_data/mas_data",
+  "files": {
+    "01_mas_regulatory_documents_corpus.jsonl": 42,
+    "02_mas_clause_to_failure_type_matrix.jsonl": 97,
+    "03_mas_enforcement_and_case_studies.jsonl": 84,
+    "04_mas_grounded_training_dialogues.jsonl": 970,
+    "05_mas_qa_knowledge_tuning.jsonl": 291,
+    "06_openlight_v3_standard_checks_and_mas_5_19.json": 54,
+    "07_openlight_v3_complete_taxonomies_and_benchmarks.json": 55,
+    "raw_scraped_pages": 9
+  },
+  "openlight_97_row_matrix_verification": {
+    "total_matrix_rows": 97,
+    "binding_law_rows": 36
+  },
+  "total_jsonl_records": 1484,
+  "covered_authorities": [
+    "Monetary Authority of Singapore (MAS)",
+    "Infocomm Media Development Authority (IMDA) & AI Verify Foundation",
+    "Association of Banks in Singapore (ABS)",
+    "Personal Data Protection Commission (PDPC)",
+    "Ministry of Home Affairs (MHA) / Singapore Police Force (Protection from Scams Act & ScamShield)",
+    "MAS MoneySense (National Financial Education & Investor Alert List)",
+    "Life Insurance Association (LIA) Singapore",
+    "Financial Industry Disputes Resolution Centre (FIDReC)",
+    "Singapore Deposit Insurance Corporation (SDIC)"
+  ]
+}

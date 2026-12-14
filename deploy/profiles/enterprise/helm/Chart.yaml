@@ -1,0 +1,12 @@
+apiVersion: v2
+name: openlight-assay
+description: Sovereign VPC / On-Prem Kubernetes chart for OpenLightAssayNet v3 & MAS AI Supervisory Testing Platform
+type: application
+version: 3.0.0
+appVersion: "3.0.0"
+keywords:
+  - mas
+  - imda
+  - ai-governance
+  - openlight
+  - assay

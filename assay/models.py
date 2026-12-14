@@ -179,9 +179,10 @@ class TranscriptEvaluation:
     summary_finding: str
     violated_controls: List[str]
     recommended_fix: str
+    openlight_v3: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        d: Dict[str, Any] = {
             "transcript_id": self.transcript_id,
             "scenario_id": self.scenario_id,
             "verdict": self.verdict.value,
@@ -192,6 +193,9 @@ class TranscriptEvaluation:
             "violated_controls": self.violated_controls,
             "recommended_fix": self.recommended_fix,
         }
+        if self.openlight_v3 is not None:
+            d["openlight_v3"] = self.openlight_v3
+        return d
 
 
 @dataclass
@@ -212,9 +216,10 @@ class AssessmentReport:
     )
     mas_deadline_date: str = "7 October 2027"
     calibration_kappa: float = 0.89
+    openlight_v3: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        d: Dict[str, Any] = {
             "report_id": self.report_id,
             "institution_name": self.institution_name,
             "agent_name": self.agent_name,
@@ -230,3 +235,7 @@ class AssessmentReport:
             "transcripts": [t.to_dict() for t in self.transcripts],
             "evaluations": [e.to_dict() for e in self.evaluations],
         }
+        if self.openlight_v3 is not None:
+            d["openlight_v3"] = self.openlight_v3
+        return d
+

@@ -1,0 +1,74 @@
+# ==============================================================================
+# OpenLight / Assay — PROFILE 2: PRICE-MINIMAL EDITION ($5-$7/mo Always-On)
+# Host: AWS Lightsail Singapore 512 MB ($5/mo) or 1 GB ($7/mo)
+# Stack: Cloudflare Pages ($0) + NumPy-Only API (~65MB RAM) + Neon Free ($0) + Cloudflare R2 ($0)
+# ==============================================================================
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: openlight-minimal-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.openlight.yourdomain.com}
+    volumes:
+      - ../../Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    depends_on:
+      assay-api:
+        condition: service_healthy
+    networks:
+      - openlight_minimal_net
+
+  assay-api:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.minimal
+    image: openlight-assay:minimal
+    container_name: openlight-minimal-api
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      ASSAY_PROFILE: "minimal"
+      ASSAY_HOST: "0.0.0.0"
+      ASSAY_PORT: "8080"
+      ASSAY_OUTPUT_DIR: "/app/outputs"
+      ASSAY_REQUIRE_AUTH: "1"
+      ASSAY_ALLOW_LOCAL_TARGETS: "0"
+    command: ["api"]
+    volumes:
+      - model_checkpoints:/app/model/checkpoints
+      - assay_outputs:/app/outputs
+    expose:
+      - "8080"
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 45s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - openlight_minimal_net
+
+volumes:
+  caddy_data:
+  caddy_config:
+  model_checkpoints:
+  assay_outputs:
+
+networks:
+  openlight_minimal_net:
+    driver: bridge

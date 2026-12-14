@@ -9,12 +9,22 @@ __pycache__/
 # Environment variables & secrets (NEVER commit API keys or bank credentials)
 .env
 .env.*
+deploy/.env*
+deploy/profiles/**/.env
+deploy/profiles/**/.env.*
 !.env.example
+!.env.*.example
+!deploy/.env.production.example
+!deploy/profiles/**/.env.example
 
 # macOS / IDE files
 .DS_Store
 .vscode/
 .idea/
 
-# Keep sample outputs tracked if desired, or ignore temporary scratch outputs
+# Runtime multi-tenant client audits, local mirrors & temporary test manifests
 outputs/*.tmp
+outputs/runs/
+outputs/local_db/
+outputs/local_s3_mirror/
+model/checkpoints/.last_s3_manifest.json

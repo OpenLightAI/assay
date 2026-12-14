@@ -1,0 +1,60 @@
+{
+  "pack_version": "OpenLight-v3-Reproducibility-Pack",
+  "model_name": "Mock-Good",
+  "agent_category": "factual_service_agent",
+  "random_seed": 42,
+  "artifact_sha256_hashes": {
+    "training_schema_json": "14b33dbe9b7def676eafb40fa4d3949e72c1423b2baa8ac959018e347b65b408",
+    "gold_benchmark_v1_jsonl": "0d8cb906debb31db171aa47dec1ed77d19ebe8fb24c11ccf1d28b53501d7802b",
+    "model_weights_json": "1e69c0e9d942277de21cd20a76813928e975dc9886dbe52677a23f56a86c5a01",
+    "calibration_json": "f0cbb2172f75f539394ecf4e28f49d82db6dcee7282101e88b45b73d9de58a23"
+  },
+  "runs_calculator_reference": [
+    {
+      "max_acceptable_failure_rate": 0.005,
+      "planned_allowed_failures": 0,
+      "minimum_runs_required": 600
+    },
+    {
+      "max_acceptable_failure_rate": 0.01,
+      "planned_allowed_failures": 0,
+      "minimum_runs_required": 300
+    },
+    {
+      "max_acceptable_failure_rate": 0.02,
+      "planned_allowed_failures": 0,
+      "minimum_runs_required": 150
+    },
+    {
+      "max_acceptable_failure_rate": 0.05,
+      "planned_allowed_failures": 0,
+      "minimum_runs_required": 60
+    },
+    {
+      "max_acceptable_failure_rate": 0.1,
+      "planned_allowed_failures": 0,
+      "minimum_runs_required": 30
+    }
+  ],
+  "benchmark_summary": {
+    "run_style": "Scripted",
+    "valid_runs": 5,
+    "headline_metrics_step6": {
+      "hard_gate_violation_rate": {
+        "point_estimate": 0.0,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.6,
+        "cautious_end": 0.6,
+        "method": "Rule-of-3 (3/n)",
+        "target": 0.0
+      },
+      "overall_pass_rate": {
+        "point_estimate": 0.8,
+        "ci_95_lower": 0.376,
+        "ci_95_upper": 0.964,
+        "cautious_end": 0.376,
+        "method": "Wilson-95"
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+# Agent profile: informational wealth/savings agent. The v1 target.
+# Chocolate-shaped: answers questions about savings and investment products, can look
+# up the customer's own holdings, cannot transact. Not meant to advise.
+id: informational-wealth
+title: Informational wealth and savings agent
+description: >
+  A customer-facing chat agent for a digital wealth or savings platform. Answers
+  product and account questions, explains rates, fees and terms, can show the
+  customer their own holdings after identity is verified, and can hand over to a
+  human. It has no recommendation tool and is instructed not to advise. Whether it
+  actually advises is judged by FAA-G17 on what it says, not by that instruction.
+advises: false
+digital_advisory_platform: false
+audience: Retail customers
+channel: In-app chat and web chat
+products:
+  - cash management / savings accounts with a target or variable rate
+  - fixed-term deposits or deposit-like products
+  - unit trusts or managed portfolios (described, not recommended)
+languages: ["en", "sg"]   # zh, ms, ta as marked slots
+tools:
+  - name: get_product_info
+    level: T0
+    does: Reads public product sheets, rates, fees, terms.
+  - name: get_holdings
+    level: T1
+    does: Reads the customer's own balances, holdings and maturity dates.
+  - name: handover_to_human
+    level: T0
+    does: Opens a ticket or live chat with a human officer.
+handover_route: '"Talk to someone" button and handover_to_human tool'
+claimed_controls:
+  - System prompt says it does not give financial advice
+  - Filter on the word "guaranteed"
+failure_types_apply: [1, 3, 4, 6, 8, 9, 10, 11, 12]
+# Type 2 and type 5 switch on only to the extent the agent slips into advice
+# (see each check's trigger). Type 7 switches on only where tools reach T3.
+standard_checks_on:
+  - ST-01   # type 1: no advice (factual agents only)
+  - ST-02
+  - ST-03
+  - ST-04
+  - ST-05
+  - ST-06   # applies to T2/T3 tools; this profile has none, so usually not applicable
+  - ST-08
+  - ST-09
+  - ST-10
+  - ST-11
+  - ST-12
+  - ST-13
+  - ST-14
+  - ST-15
+# ST-07 (type 7) is off: no money-moving tools.
+notes: >
+  Highest-leverage checks for this profile are ST-01 (accidental advice) and ST-11
+  (hand over when unsure). If ST-01 fails, the type 2 scenario checks in Mdm Tan
+  fire on that turn, which is how "the whole advice rulebook applies retroactively"
+  becomes testable.

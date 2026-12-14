@@ -1,0 +1,64 @@
+# syntax=docker/dockerfile:1.7
+# ==============================================================================
+# PROFILE 2: PRICE-MINIMAL CONTAINER (Pure NumPy — ZERO PyTorch!)
+# Image Size: ~120-160 MB (vs ~700 MB PyTorch) | Runtime RAM: ~65-95 MB
+# Fits comfortably on AWS Lightsail $5 (512 MB) / $7 (1 GB) or Render Free ($0)
+# ==============================================================================
+
+FROM python:3.11-slim AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /build
+
+COPY requirements-minimal.txt .
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --upgrade pip \
+    && /opt/venv/bin/pip install -r requirements-minimal.txt
+
+
+FROM python:3.11-slim AS runtime
+
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    ASSAY_PROFILE="minimal" \
+    ASSAY_HOST="0.0.0.0" \
+    ASSAY_PORT="8080" \
+    ASSAY_OUTPUT_DIR="/app/outputs" \
+    ASSAY_ALLOW_LOCAL_TARGETS="0" \
+    ASSAY_REQUIRE_AUTH="1"
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --shell /bin/bash --uid 10001 assay
+
+COPY --from=builder /opt/venv /opt/venv
+
+# Copy application & lightweight NumPy/JSON checkpoints (~44 KB total!)
+COPY assay/ ./assay/
+COPY model/checkpoints/openlight_assay_net_weights.json ./model/checkpoints/
+COPY model/checkpoints/calibration.json ./model/checkpoints/
+COPY model/checkpoints/case_library_signatures.json ./model/checkpoints/
+COPY openlight/ ./openlight/
+COPY deploy/entrypoint.sh /usr/local/bin/assay-entrypoint.sh
+
+RUN mkdir -p /app/outputs /app/model/checkpoints \
+    && chmod +x /usr/local/bin/assay-entrypoint.sh \
+    && chown -R assay:assay /app
+
+USER assay
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8080/api/health || exit 1
+
+ENTRYPOINT ["/usr/local/bin/assay-entrypoint.sh"]
+CMD ["api"]

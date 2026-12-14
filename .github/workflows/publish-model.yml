@@ -1,0 +1,56 @@
+name: Publish Champion Model to Cloud Vault
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "Immutable model release tag (e.g. v3.0.0)"
+        required: true
+        default: "v3.0.0"
+      register_db:
+        description: "Also register model version in PostgreSQL (Supabase / Neon)"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "model-v*"
+
+jobs:
+  publish-champion:
+    name: Validate & Push OpenLightAssayNet Champion Weights
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install storage & NumPy dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-minimal.txt
+
+      - name: Run preflight check & upload champion weights to S3 / R2
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION || 'ap-southeast-1' }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT_URL: ${{ secrets.S3_ENDPOINT_URL }}
+          S3_KMS_KEY_ID: ${{ secrets.S3_KMS_KEY_ID }}
+          S3_OBJECT_LOCK_MODE: ${{ secrets.S3_OBJECT_LOCK_MODE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          TAG="${{ github.event.inputs.version_tag || github.ref_name }}"
+          EXTRA_FLAGS=""
+          if [[ "${{ github.event.inputs.register_db }}" == "true" ]]; then
+            EXTRA_FLAGS="--register-db"
+          fi
+          python deploy/preflight_and_upload.py \
+            --push-champion \
+            --version "${TAG}" \
+            ${EXTRA_FLAGS}

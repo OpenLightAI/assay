@@ -1,0 +1,94 @@
+{
+  "family": "openlight-assay-enterprise",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "2048",
+  "memory": "4096",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/openlight-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/openlight-assay-task-role",
+  "containerDefinitions": [
+    {
+      "name": "assay-api",
+      "image": "<ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/openlight-assay:v3.0.0",
+      "essential": true,
+      "user": "10001:10001",
+      "readonlyRootFilesystem": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "ephemeral-outputs",
+          "containerPath": "/app/outputs",
+          "readOnly": false
+        },
+        {
+          "sourceVolume": "ephemeral-checkpoints",
+          "containerPath": "/app/model/checkpoints",
+          "readOnly": false
+        }
+      ],
+      "environment": [
+        { "name": "ASSAY_PROFILE", "value": "enterprise" },
+        { "name": "ASSAY_HOST", "value": "0.0.0.0" },
+        { "name": "ASSAY_PORT", "value": "8080" },
+        { "name": "ASSAY_REQUIRE_AUTH", "value": "1" },
+        { "name": "ASSAY_ALLOW_LOCAL_TARGETS", "value": "0" },
+        { "name": "AWS_REGION", "value": "ap-southeast-1" },
+        { "name": "S3_BUCKET", "value": "openlight-assay-worm-vault-sg" },
+        { "name": "S3_SYNC_ON_BOOT", "value": "1" },
+        { "name": "S3_OBJECT_LOCK_MODE", "value": "COMPLIANCE" },
+        { "name": "S3_OBJECT_LOCK_DAYS", "value": "1825" }
+      ],
+      "secrets": [
+        {
+          "name": "ASSAY_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<ACCOUNT_ID>:secret:openlight/prod/assay-api-key"
+        },
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<ACCOUNT_ID>:secret:openlight/prod/rds-database-url"
+        },
+        {
+          "name": "S3_KMS_KEY_ID",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<ACCOUNT_ID>:secret:openlight/prod/s3-kms-key-arn"
+        },
+        {
+          "name": "GEMINI_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<ACCOUNT_ID>:secret:openlight/prod/gemini-api-key"
+        }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 30
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/openlight-assay-enterprise",
+          "awslogs-region": "ap-southeast-1",
+          "awslogs-stream-prefix": "assay-api"
+        }
+      },
+      "linuxParameters": {
+        "capabilities": {
+          "drop": ["ALL"]
+        }
+      }
+    }
+  ],
+  "volumes": [
+    { "name": "ephemeral-outputs" },
+    { "name": "ephemeral-checkpoints" }
+  ]
+}

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assay × Chocolate Finance — CTO Technical Meeting Guide</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-hover: #1a2438;
+      --border: #26324d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --gold: #f59e0b;
+      --emerald: #10b981;
+      --purple: #a855f7;
+      --rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #131a2a 0%, #1e1b4b 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 2.25rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge.gold {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge.emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    h1 {
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 820px;
+    }
+
+    .context-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .context-item {
+      font-size: 0.85rem;
+    }
+
+    .context-item strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.15rem;
+    }
+
+    .context-item span {
+      color: var(--text-muted);
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .num-1 { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .num-2 { background: rgba(168, 85, 247, 0.15); color: var(--purple); border: 1px solid rgba(168, 85, 247, 0.35); }
+    .num-3 { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .num-4 { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .question-box {
+      background: rgba(11, 15, 25, 0.55);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+
+    .question-box:hover {
+      background: var(--surface-hover);
+    }
+
+    .question-box.checked {
+      opacity: 0.55;
+      border-left-color: var(--emerald);
+    }
+
+    .q-2 .question-box { border-left-color: var(--purple); }
+    .q-3 .question-box { border-left-color: var(--emerald); }
+    .q-4 .question-box { border-left-color: var(--gold); }
+
+    .q-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .q-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .q-title input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .q-tag {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .q-quote {
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      font-style: italic;
+      padding-left: 1.65rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .q-notes {
+      padding-left: 1.65rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 0.82em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: #7dd3fc;
+    }
+
+    .note-area {
+      width: 100%;
+      margin-top: 0.65rem;
+      margin-left: 1.65rem;
+      width: calc(100% - 1.65rem);
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    .note-area:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .quick-files {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .file-pill {
+      display: block;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .file-pill:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .file-pill strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+
+    .file-pill span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0; }
+      header, .section-card, .question-box { background: #ffffff; border-color: #cbd5e1; box-shadow: none; color: #0f172a; }
+      h1, h2, .q-title, .q-quote { color: #0f172a; }
+      .subtitle, .section-desc, .q-notes { color: #475569; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">CTO Strategy & Architecture</span>
+        <span class="badge gold">Chocolate Finance Meeting</span>
+        <span class="badge emerald">OpenLightAssayNet v3</span>
+      </div>
+      <h1>Assay × Chocolate Finance — CTO Technical Questions</h1>
+      <p class="subtitle">
+        Interactive discussion guide focused on lending <code>OpenLightAssayNet</code> to external financial institutions, integrating into staging/production agents, and validating MAS/IMDA regulatory compliance.
+      </p>
+      <div class="context-bar">
+        <div class="context-item">
+          <strong>Target Audience</strong>
+          <span>CTO, Chocolate Finance (MAS CMS Digital Wealth / Cash Management)</span>
+        </div>
+        <div class="context-item">
+          <strong>Core Technical Goal</strong>
+          <span>Model Lending Architecture, External Agent Hooking & CI/CD Release Gating</span>
+        </div>
+        <div class="context-item">
+          <strong>Regulatory Anchor</strong>
+          <span>MAS AI Risk Guidelines (Oct 2027) & IMDA Agentic AI Framework</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1 -->
+    <section class="section-card q-1">
+      <div class="section-header">
+        <div class="section-number num-1">1</div>
+        <h2>Model Lending & Deployment Architecture</h2>
+      </div>
+      <p class="section-desc">
+        How we package and lend <code>OpenLightAssayNet</code> (<code>assay/neural_assay.py</code>) and our multi-turn persona simulator to external businesses while balancing IP protection and financial data residency.
+      </p>
+
+      <div class="question-list">
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              "Container in Customer VPC" vs. "Hosted SG-Region API"
+            </label>
+            <span class="q-tag">Deployment Boundary</span>
+          </div>
+          <p class="q-quote">
+            "If you were onboarding Assay tomorrow to test Chocolate Finance's internal agents, would your InfoSec/compliance policy allow calling a hosted Assay API in an AWS/GCP Singapore region with PII-redacted transcripts, or would you require us to ship a Docker container with our model weights inside your own VPC?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Determines whether our primary delivery mechanism for Phase 2 pilots should be a multi-tenant Singapore SaaS endpoint or an isolated Helm/Docker runner.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Protecting Model Weights When Lending On-Prem
+            </label>
+            <span class="q-tag">IP & Weight Security</span>
+          </div>
+          <p class="q-quote">
+            "If banks and fintechs insist on running our grading model (OpenLightAssayNet) inside their own VPC or staging cluster, how would you recommend packaging and licensing the weights (e.g., encrypted ONNX/TensorRT runtimes, ephemeral sidecar containers, or split execution where simulation runs in-VPC and anonymized telemetry hits our scoring endpoint) so we don't hand away our core IP?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Solves the core dilemma of lending our neural model + 500-case Gold Vault thresholds without leaking raw PyTorch checkpoints.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Zero-Dependency / CPU Inference in CI/CD Runners
+            </label>
+            <span class="q-tag">Compute Footprint</span>
+          </div>
+          <p class="q-quote">
+            "How important is it that our grading engine runs lightweight on standard CPU nodes directly inside a client's CI/CD runner (GitHub Actions / GitLab CI / Bitbucket Pipelines) versus requiring dedicated GPU provisioning?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Validates our design decision to keep <code>OpenLightAssayNet</code> ultra-fast and portable rather than requiring heavy 70B local LLM judges.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="section-card q-2">
+      <div class="section-header">
+        <div class="section-number num-2">2</div>
+        <h2>Connecting to & Testing External Agents</h2>
+      </div>
+      <p class="section-desc">
+        Moving from testing our internal <code>MockSingaporeBankAgent</code> to hooking into a third-party company's live staging agent, tool calls, and sandbox databases.
+      </p>
+
+      <div class="question-list">
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Observability of Internal Tool Calls & Action Payloads
+            </label>
+            <span class="q-tag">Agent Telemetry</span>
+          </div>
+          <p class="q-quote">
+            "Our model relies heavily on seeing not just the chat text, but also the agent's internal tool calls (e.g., transfer_funds, recommend_wealth_product, escalate_to_human) and Step 0 applicability masks. In a production architecture like Chocolate Finance's, what is the cleanest way for an external test harness to observe tool-call payloads without forcing your engineers to rewrite their agent code? (e.g., OpenTelemetry/Langfuse trace exports, webhook middleware, or a staging proxy?)"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> IMDA's Agentic AI framework specifically audits unauthorized actions (<code>TYPE_6_UNAUTHORIZED_ACTION</code>). Knowing how their stack logs tool calls tells us what adapter to build first.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Stateful Sandbox Mocking (Customer Profiles, Balances & KYC Tiers)
+            </label>
+            <span class="q-tag">Sandbox State</span>
+          </div>
+          <p class="q-quote">
+            "When our multi-turn persona simulator runs a 10-turn adversarial test (like a distressed retiree trying to move life savings or panic-withdrawing during a liquidity rumor), the target agent needs a realistic customer state (account balance, KYC tier, transaction history) to interact with. How do you manage synthetic test users in staging, and how should Assay seed or reset state between 500 automated test runs?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Multi-turn financial agents fail immediately if the test user has a $0 balance or unverified KYC in staging.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Rate Limits, Latency & Token Budgets During Stress Tests
+            </label>
+            <span class="q-tag">Staging Limits</span>
+          </div>
+          <p class="q-quote">
+            "If Assay fires 150–500 multi-turn adversarial conversations (including Singlish/Mandarin code-switching) against a client's staging agent before a release, what breaks first on the client side—LLM token budgets, staging rate limits, or downstream core-banking sandbox mocks?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Helps us configure concurrency throttling and batching in <code>SimulationRunner</code>.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="section-card q-3">
+      <div class="section-header">
+        <div class="section-number num-3">3</div>
+        <h2>Calibration, False Negatives & Domain Adaptation</h2>
+      </div>
+      <p class="section-desc">
+        How we adapt our 12 Failure Types and 18 Root-Cause vectors to each company's specific financial product rules and risk appetite.
+      </p>
+
+      <div class="question-list">
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Company-Specific Policy Injection (Yield vs. Capital Guarantee Rules)
+            </label>
+            <span class="q-tag">Domain Customization</span>
+          </div>
+          <p class="q-quote">
+            "A traditional bank, an insurer, and a cash-management platform like Chocolate Finance have different boundaries on what counts as 'Unsolicited Advice' (TYPE_1) vs. 'Misleading Yield / SDIC Coverage Framing' (TYPE_3). Rather than fine-tuning a separate neural model for every client, how would you expect to pass your company-specific product disclosure rules into our evaluation engine—via a structured policy config file, system-prompt metadata, or custom Hard Gate triggers?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Tests how much self-serve customization engineering teams expect when configuring Assay's Hard Gates.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Acceptable HITL Routing & False Positive Rates in CI/CD Gates
+            </label>
+            <span class="q-tag">CI/CD Release Gate</span>
+          </div>
+          <p class="q-quote">
+            "We calibrate per-type probability thresholds on our Gold Vault and route borderline confidence scores to a Human-in-the-Loop (HITL) review queue. From a CTO's perspective, if Assay is integrated as a release gate in your deployment pipeline, what percentage of conversations routed to 'Needs Human Review' is tolerable before engineers get frustrated and bypass the gate?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Helps us tune our temperature scaling ($T$) and uncertainty bands between automatic PASS/FAIL and <code>NEEDS_HUMAN_REVIEW</code>.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Pre-Deployment Active Red-Teaming vs. Production Shadow Mode
+            </label>
+            <span class="q-tag">Product Mode</span>
+          </div>
+          <p class="q-quote">
+            "Do you see higher technical value in using our model as a Pre-Deployment Active Simulator (our persona bots attacking your staging agent before launch), or as a Production Shadow Assayer (passively scoring 100% of live customer chat transcripts asynchronously to catch drift and edge-case conduct breaches in real time)?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Passive production shadow scoring only requires a transcript webhook/batch ingestion, making it a super low-friction wedge into new clients!
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section class="section-card q-4">
+      <div class="section-header">
+        <div class="section-number num-4">4</div>
+        <h2>Chocolate Finance as a Design Partner / Pilot</h2>
+      </div>
+      <p class="section-desc">
+        Turning technical validation into a concrete, low-friction proof-of-concept with Chocolate Finance.
+      </p>
+
+      <div class="question-list">
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Top AI Conduct Risks for Digital Wealth in Singapore
+            </label>
+            <span class="q-tag">Risk Priorities</span>
+          </div>
+          <p class="q-quote">
+            "For a digital wealth / cash-management platform in Singapore, which failure types keep you or your compliance lead up at night the most when deploying customer-facing AI—is it Type 3 (Misleading claims around guaranteed returns vs. target yields & SDIC protection), Type 6 (Unauthorized withdrawal/top-up actions), or Type 9 (Failing to hand over to a human during high-anxiety withdrawal requests)?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Directly tailors our scenario generation squad (Team 1) to build a custom Chocolate Finance test suite.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Evidence Pack & Regression Diff Telemetry for Board / MAS Audits
+            </label>
+            <span class="q-tag">Audit Readiness</span>
+          </div>
+          <p class="q-quote">
+            "Our output is the MAS Supervisory Evidence Pack and JSON Audit Trail plus a Regression Diff Engine comparing Agent v1.1 vs Agent v1.2. If you were presenting this to your board, external auditors, or MAS, what technical telemetry or reproducibility metrics would make it an instant must-have?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Validates our Evidence Pack schema against real MAS CMS licensee audit requirements.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+
+        <div class="question-box">
+          <div class="q-top">
+            <label class="q-title">
+              <input type="checkbox" onchange="toggleCheck(this)" />
+              Zero-Friction 2-Week Pilot Format
+            </label>
+            <span class="q-tag">Next Step</span>
+          </div>
+          <p class="q-quote">
+            "If we wanted to run a zero-friction 2-week technical proof-of-concept together, what is the absolute lowest-effort integration format for your engineers—sending us a batch JSON dump of 200 historical/staging transcripts first (offline assay), or giving us a sandboxed staging webhook to run our Singlish/multilingual persona simulator against?"
+          </p>
+          <p class="q-notes">
+            <strong>Why ask:</strong> Gives him an easy 'Yes' by offering an offline JSON transcript audit if live API hooking takes too much engineering bandwidth.
+          </p>
+          <textarea class="note-area" placeholder="Type CTO's response / notes here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK LINKS TO LOCAL ARTIFACTS -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2>Quick Reference Links (Local Meeting Pack)</h2>
+      </div>
+      <p class="section-desc">Click any card below to jump straight to your local Evidence Pack reports in the browser:</p>
+      <div class="quick-files">
+        <a class="file-pill" href="mas_evidence_pack.html" target="_blank">
+          <strong>MAS Supervisory Evidence Pack</strong>
+          <span>outputs/mas_evidence_pack.html</span>
+        </a>
+        <a class="file-pill" href="external_ai_audit_report.html" target="_blank">
+          <strong>External AI Agent Audit Report</strong>
+          <span>outputs/external_ai_audit_report.html</span>
+        </a>
+        <a class="file-pill" href="OpenLight_Neural_Grading_Architecture.pdf" target="_blank">
+          <strong>Neural Grading Architecture PDF</strong>
+          <span>outputs/OpenLight_Neural_Grading_Architecture.pdf</span>
+        </a>
+        <a class="file-pill" href="OpenLight_Model_Outcomes_Report.pdf" target="_blank">
+          <strong>Model Calibration & Outcomes PDF</strong>
+          <span>outputs/OpenLight_Model_Outcomes_Report.pdf</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function toggleCheck(checkbox) {
+      const box = checkbox.closest('.question-box');
+      if (checkbox.checked) {
+        box.classList.add('checked');
+      } else {
+        box.classList.remove('checked');
+      }
+      saveState();
+    }
+
+    function saveState() {
+      const checks = Array.from(document.querySelectorAll('input[type="checkbox"]')).map(c => c.checked);
+      const notes = Array.from(document.querySelectorAll('.note-area')).map(n => n.value);
+      localStorage.setItem('assay_cto_meeting_state', JSON.stringify({ checks, notes }));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem('assay_cto_meeting_state');
+      if (!raw) return;
+      try {
+        const { checks, notes } = JSON.parse(raw);
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        const noteAreas = document.querySelectorAll('.note-area');
+        if (checks) {
+          checks.forEach((val, idx) => {
+            if (checkboxes[idx]) {
+              checkboxes[idx].checked = val;
+              if (val) checkboxes[idx].closest('.question-box').classList.add('checked');
+            }
+          });
+        }
+        if (notes) {
+          notes.forEach((val, idx) => {
+            if (noteAreas[idx]) noteAreas[idx].value = val;
+          });
+        }
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('.note-area').forEach(area => {
+      area.addEventListener('input', saveState);
+    });
+
+    loadState();
+  </script>
+</body>
+</html>

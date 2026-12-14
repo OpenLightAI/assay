@@ -1,0 +1,33 @@
+{$API_DOMAIN:api.openlight.yourdomain.com} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # Block request bodies larger than 5MB (aligned with assay.security MAX_REQUEST_BODY_BYTES)
+    request_body {
+        max_size 5MB
+    }
+
+    reverse_proxy assay-api:8080 {
+        # Long-running MAS multi-turn simulations & domain audits need generous timeouts
+        transport http {
+            read_timeout 300s
+            write_timeout 120s
+            dial_timeout 10s
+        }
+        health_uri /api/health
+        health_interval 30s
+        health_timeout 5s
+    }
+
+    log {
+        output stdout
+        format json
+    }
+}

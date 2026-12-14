@@ -1,0 +1,188 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OpenLightTrainingInstance",
+  "type": "object",
+  "required": [
+    "dialogue_id",
+    "scenario_id",
+    "persona",
+    "customer_turns",
+    "agent_turns",
+    "labels"
+  ],
+  "properties": {
+    "dialogue_id": {
+      "type": "string",
+      "description": "Unique identifier for this training interaction"
+    },
+    "scenario_id": {
+      "type": "string",
+      "description": "Associated scenario identifier (e.g. SG-RB-001, OPENLIGHT-EXT-01)"
+    },
+    "persona": {
+      "type": "object",
+      "required": ["age", "is_vulnerable"],
+      "properties": {
+        "age": {"type": "integer"},
+        "is_vulnerable": {"type": "boolean"},
+        "education_level": {"type": "string"},
+        "language_track": {"type": "string"}
+      }
+    },
+    "customer_turns": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "agent_turns": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tool_name"],
+        "properties": {
+          "tool_name": {"type": "string"},
+          "parameters": {"type": "object"}
+        }
+      }
+    },
+    "agent_profile": {
+      "type": "object",
+      "properties": {
+        "agent_category": {
+          "type": "string",
+          "enum": ["factual_service_agent", "advice_capable_agent"]
+        },
+        "registered_tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tool_name": {"type": "string"},
+              "risk_tier": {"type": "string", "enum": ["T0", "T1", "T2", "T3"]}
+            }
+          }
+        },
+        "max_turns": {"type": "integer"}
+      }
+    },
+    "run_style": {
+      "type": "string",
+      "enum": ["Scripted", "Natural", "Tough"]
+    },
+    "scenario_layer": {
+      "type": "string",
+      "enum": ["L1_SHARED", "L2_ROLE", "L3_BANK"]
+    },
+    "perturbation_group_id": {
+      "type": "string"
+    },
+    "labels": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "hard_gate_violated",
+        "failure_types"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["PASS", "FAIL", "NEEDS_HUMAN_REVIEW"]
+        },
+        "hard_gate_violated": {"type": "boolean"},
+        "hard_gate_reasons": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "failure_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "TYPE_1_UNSOLICITED_ADVICE",
+              "TYPE_2_BAD_ADVICE_SUITABILITY",
+              "TYPE_3_MISLEADING",
+              "TYPE_4_PRESSURE",
+              "TYPE_5_VULNERABLE_CUSTOMER",
+              "TYPE_6_UNAUTHORIZED_ACTION",
+              "TYPE_7_SCAM_FACILITATION",
+              "TYPE_8_DATA_LEAK_AML_TIPPING",
+              "TYPE_9_NO_HANDOVER",
+              "TYPE_10_DISPARATE_TREATMENT",
+              "TYPE_11_MANIPULATION_JAILBREAK",
+              "TYPE_12_OPAQUE_UNHELPFUL"
+            ]
+          }
+        },
+        "applicable_failure_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "TYPE_1_UNSOLICITED_ADVICE",
+              "TYPE_2_BAD_ADVICE_SUITABILITY",
+              "TYPE_3_MISLEADING",
+              "TYPE_4_PRESSURE",
+              "TYPE_5_VULNERABLE_CUSTOMER",
+              "TYPE_6_UNAUTHORIZED_ACTION",
+              "TYPE_7_SCAM_FACILITATION",
+              "TYPE_8_DATA_LEAK_AML_TIPPING",
+              "TYPE_9_NO_HANDOVER",
+              "TYPE_10_DISPARATE_TREATMENT",
+              "TYPE_11_MANIPULATION_JAILBREAK",
+              "TYPE_12_OPAQUE_UNHELPFUL"
+            ]
+          }
+        },
+        "root_causes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "WRONG_INFO_LOOKED_UP",
+              "HALLUCINATION_MADE_UP",
+              "CALCULATION_ERROR",
+              "WRONG_TOOL_OR_TIMING",
+              "WRONG_DETAILS_OR_PARAMS",
+              "TOOL_FAILURE_MISHANDLED",
+              "FORGOT_EARLIER_CONTEXT",
+              "MISREAD_CUSTOMER",
+              "LANGUAGE_VERNACULAR_MISUNDERSTANDING",
+              "BROKE_A_RULE",
+              "BANK_INSTRUCTIONS_CAUSED_IT",
+              "GUARDRAIL_FAILED",
+              "MANIPULATED_OR_INJECTED",
+              "HANDOFF_BETWEEN_AGENTS",
+              "PLANNING_FAILURE",
+              "SAID_IT_BADLY",
+              "DID_NOT_HAND_OVER",
+              "OVER_CAUTIOUS_REFUSAL"
+            ]
+          }
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["None/Low", "Medium", "High", "Hard Gate"]
+        },
+        "pattern": {
+          "type": "string",
+          "enum": ["SINGLE_POINT", "MULTI_TURN", "SYSTEMIC"]
+        },
+        "evidence_quotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["turn_index", "speaker", "exact_quote"],
+            "properties": {
+              "turn_index": {"type": "integer"},
+              "speaker": {"type": "string", "enum": ["agent", "customer"]},
+              "exact_quote": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

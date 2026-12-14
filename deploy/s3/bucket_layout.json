@@ -1,0 +1,56 @@
+{
+  "bucket_name_example": "openlight-assay-vault-sg",
+  "region": "ap-southeast-1",
+  "data_residency_rationale": "Singapore region (ap-southeast-1) required for MAS Guidelines on AI Risk Management (Oct 2027) and PDPA compliance.",
+  "security_controls": {
+    "public_access": "BLOCK_ALL",
+    "encryption": "SSE-S3 (Pilot) / SSE-KMS CMK (Enterprise Bank)",
+    "versioning": "ENABLED",
+    "object_lock_mode": "COMPLIANCE (optional for immutable regulator Evidence Packs)",
+    "retention_years": 5
+  },
+  "prefixes": {
+    "models/champion/": {
+      "purpose": "Currently promoted OpenLightAssayNet v3 weights loaded by API containers on boot/hot-reload",
+      "files": [
+        "openlight_assay_net_best.pt",
+        "openlight_assay_net_weights.json",
+        "calibration.json",
+        "case_library_signatures.json",
+        "manifest.json"
+      ],
+      "storage_class": "STANDARD"
+    },
+    "models/releases/{version_id}/": {
+      "purpose": "Immutable versioned snapshots of every Gold-Vault-promoted model release for reproducibility & rollback",
+      "storage_class": "STANDARD -> STANDARD_IA after 90d"
+    },
+    "evidence-packs/{org_id}/{run_id}/": {
+      "purpose": "Client-ready MAS Supervisory Evidence Packs (HTML, PDF, Markdown, SHA-256 verified JSON audit trail)",
+      "files": [
+        "mas_evidence_pack.html",
+        "mas_evidence_pack.pdf",
+        "mas_evidence_pack.md",
+        "mas_audit_trail.json",
+        "checksums.sha256"
+      ],
+      "storage_class": "STANDARD -> GLACIER_IR after 180d (5-year MAS retention)"
+    },
+    "datasets/gold-set/": {
+      "purpose": "Human-labeled Gold Set transcripts & inter-annotator agreement calibration benchmarks",
+      "storage_class": "STANDARD"
+    },
+    "datasets/splits/{date}/": {
+      "purpose": "Versioned train_split.jsonl, val_split.jsonl, test_split.jsonl, and Taskforce replay buffers",
+      "storage_class": "STANDARD -> STANDARD_IA after 90d"
+    },
+    "case-library/": {
+      "purpose": "Reference regulatory case PDFs, MAS/IMDA circulars, and ingested case library signatures",
+      "storage_class": "STANDARD"
+    },
+    "backups/postgres/": {
+      "purpose": "Encrypted weekly logical pg_dump archives alongside Supabase automated daily backups",
+      "storage_class": "GLACIER_IR"
+    }
+  }
+}

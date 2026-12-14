@@ -1,0 +1,14 @@
+# Production Python dependencies for OpenLight / Assay Model API (CPU-only)
+# Use CPU-only PyTorch wheel to keep Docker image lean (~600MB vs 3.5GB CUDA)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.8.0+cpu
+numpy==2.0.2
+reportlab==5.0.1
+pypdf==6.21.1
+Jinja2==3.1.6
+pillow==11.3.0
+
+# Cloud Storage & Database adapters (AWS S3 + Supabase/Neon Postgres)
+boto3>=1.35.0,<2.0.0
+psycopg[binary]>=3.2.0,<4.0.0

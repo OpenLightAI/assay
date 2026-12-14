@@ -1,0 +1,95 @@
+# ==============================================================================
+# OpenLight / Assay — PROFILE 1: OPTIMAL EDITION (~$61-$82/mo Pilot)
+# Host: AWS Lightsail Singapore (ap-southeast-1) — 4 GB RAM / 2 vCPU / 80 GB SSD
+# Stack: Vercel Frontend + Lightsail Docker (PyTorch CPU + Caddy) + Supabase Pro SG + AWS S3 SG
+# ==============================================================================
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: openlight-optimal-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.openlight.yourdomain.com}
+    volumes:
+      - ../../Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      assay-api:
+        condition: service_healthy
+    networks:
+      - openlight_optimal_net
+
+  assay-api:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    image: openlight-assay:optimal
+    container_name: openlight-optimal-api
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      ASSAY_PROFILE: "optimal"
+      ASSAY_HOST: "0.0.0.0"
+      ASSAY_PORT: "8080"
+      ASSAY_OUTPUT_DIR: "/app/outputs"
+      ASSAY_REQUIRE_AUTH: "1"
+      ASSAY_ALLOW_LOCAL_TARGETS: "0"
+    command: ["api"]
+    volumes:
+      - model_checkpoints:/app/model/checkpoints
+      - assay_outputs:/app/outputs
+    expose:
+      - "8080"
+    deploy:
+      resources:
+        limits:
+          memory: 1800M
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - openlight_optimal_net
+
+  # Optional Continuous Training Daemon ("The Plan of Doom" 3-Team Taskforce)
+  # Launch with: docker compose -f deploy/profiles/optimal/docker-compose.yml --profile taskforce up -d
+  taskforce-worker:
+    image: openlight-assay:optimal
+    container_name: openlight-optimal-taskforce
+    profiles: ["taskforce"]
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      ASSAY_PROFILE: "optimal"
+    command: ["taskforce"]
+    volumes:
+      - model_checkpoints:/app/model/checkpoints
+      - assay_outputs:/app/outputs
+      - training_replay:/app/training_data/taskforce
+    deploy:
+      resources:
+        limits:
+          memory: 1600M
+    networks:
+      - openlight_optimal_net
+
+volumes:
+  caddy_data:
+  caddy_config:
+  model_checkpoints:
+  assay_outputs:
+  training_replay:
+
+networks:
+  openlight_optimal_net:
+    driver: bridge

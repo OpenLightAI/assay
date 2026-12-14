@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenLight · 开 Optical Crystal Prism (3D)</title>
+<meta name="description" content="Interactive 3D OpenLight brand mark: the Chinese character 开 (kāi, 'open') rendered as refractive optical crystal dispersing light.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#02040a;color:#f8fafc;
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;user-select:none}
+  #stage{position:fixed;inset:0}
+  #stage canvas{display:block;width:100%;height:100%;cursor:grab}
+  #stage canvas:active{cursor:grabbing}
+  .wordmark{position:fixed;left:0;right:0;bottom:15vh;text-align:center;pointer-events:none;
+    font-weight:300;font-size:clamp(28px,5.2vw,64px);letter-spacing:.34em;padding-left:.34em;color:#fff;
+    text-shadow:0 0 18px rgba(170,230,255,.35),0 0 2px rgba(255,255,255,.6);z-index:2;animation:fade 1.6s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .hud{position:fixed;z-index:5}
+  .top{top:22px;left:28px}
+  .tag{font-size:11px;letter-spacing:.18em;font-weight:700;color:#7dd3fc;text-transform:uppercase}
+  .top h1{font-size:20px;font-weight:700;margin-top:4px}
+  .top p{font-size:12.5px;color:#94a3b8;margin-top:2px}
+  .bar{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:rgba(10,16,30,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(125,211,252,.18);border-radius:999px;padding:7px}
+  .bar button{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#dbeafe;
+    font:600 12px/1 inherit;font-family:inherit;padding:9px 14px;border-radius:999px;cursor:pointer;transition:.2s}
+  .bar button:hover{background:rgba(125,211,252,.16);border-color:rgba(125,211,252,.5);color:#fff}
+  .bar button.on{background:rgba(56,189,248,.22);border-color:rgba(125,211,252,.55)}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;color:#64748b;font-size:13px;letter-spacing:.1em}
+  body.embed .hud{display:none}
+  body.nowordmark .wordmark{display:none}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./assets/three/three.module.js", "three/addons/": "./assets/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="loading">LOADING CRYSTAL…</div>
+<div id="stage"></div>
+<div class="wordmark">OPENLIGHT</div>
+
+<div class="hud top">
+  <div class="tag">OpenLight · 3D brand mark</div>
+  <h1>开 Optical Crystal Prism</h1>
+  <p>Drag to orbit · scroll to zoom · add <code>?embed=1</code> to use on the landing page</p>
+</div>
+<div class="hud bar">
+  <button id="b-sway" class="on">Auto sway</button>
+  <button id="b-beams" class="on">Light beams</button>
+  <button id="b-theme">Theme: Spectral</button>
+  <button id="b-reset">Reset view</button>
+  <button id="b-png">Save PNG</button>
+  <button id="b-glb">Export .GLB</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
+if (params.get('wordmark') === '0') document.body.classList.add('nowordmark');
+
+const THEMES = [
+  { name: 'Spectral', rays: [0x38e1ff, 0xa855f7, 0xffc46b, 0xffffff, 0x2dd4bf, 0x818cf8], tint: 0xeaf6ff },
+  { name: 'Cyan Ice',  rays: [0x38e1ff, 0x7dd3fc, 0xbaf3ff, 0xffffff, 0x22d3ee],          tint: 0xe6fbff },
+  { name: 'Solar Gold', rays: [0xffc46b, 0xffe08a, 0xffffff, 0xf59e0b, 0xfff3c4],         tint: 0xfff8ea },
+  { name: 'Amethyst',  rays: [0xa855f7, 0xc084fc, 0x818cf8, 0x38e1ff, 0xffffff],          tint: 0xf3edff },
+];
+let themeIdx = 0, sway = true;
+
+/* ---------- renderer / scene ---------- */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 200);
+const HOME = new THREE.Vector3(0.0, 0.3, 13.0);
+camera.position.copy(HOME);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 6; controls.maxDistance = 18;
+controls.target.set(0, 0.0, 0);
+
+/* deep-space gradient background (also what the glass refracts) */
+function gradientTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(256, 230, 10, 256, 256, 360);
+  r.addColorStop(0, '#0d1630'); r.addColorStop(0.45, '#070b1a'); r.addColorStop(1, '#010208');
+  g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+scene.background = gradientTexture();
+
+/* Opaque baked light-burst backdrop, locked to the camera.
+   Transmissive glass only refracts OPAQUE objects, so baking the rays here is what
+   makes the crystal itself glow with spectral light (additive rays alone are invisible to it). */
+function bakedBurstTexture(palette) {
+  const S = 2048, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), cx = S / 2, cy = S / 2;
+  const bg = g.createRadialGradient(cx, cy, 0, cx, cy, S * 0.72);
+  bg.addColorStop(0, "#111a3a"); bg.addColorStop(0.3, "#060a1c"); bg.addColorStop(1, '#010208');
+  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'lighter';
+  const rnd = mulberry32(11);
+  for (let i = 0; i < 52; i++) {
+    const a = rnd() * Math.PI * 2, len = S * (0.16 + rnd() * 0.34), w = 0.003 + rnd() * 0.016;
+    const col = new THREE.Color(palette[i % palette.length]);
+    const rgb = `${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)}`;
+    const lg = g.createLinearGradient(cx, cy, cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+    const k = 0.14 + rnd() * 0.42;
+    lg.addColorStop(0, `rgba(${rgb},${k})`); lg.addColorStop(0.35, `rgba(${rgb},${k * 0.3})`); lg.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = lg; g.beginPath(); g.moveTo(cx, cy);
+    g.lineTo(cx + Math.cos(a - w) * len, cy + Math.sin(a - w) * len);
+    g.lineTo(cx + Math.cos(a + w) * len, cy + Math.sin(a + w) * len);
+    g.closePath(); g.fill();
+  }
+  // dense, short, bright rays concentrated right behind the glyph -> what the glass refracts
+  for (let i = 0; i < 70; i++) {
+    const a = rnd() * Math.PI * 2, len = S * (0.07 + rnd() * 0.17), w = 0.01 + rnd() * 0.035;
+    const col = new THREE.Color(palette[i % palette.length]);
+    const rgb = `${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)}`;
+    const lg = g.createLinearGradient(cx, cy, cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+    const k = 0.35 + rnd() * 0.5;
+    lg.addColorStop(0, `rgba(${rgb},${k})`); lg.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = lg; g.beginPath(); g.moveTo(cx, cy);
+    g.lineTo(cx + Math.cos(a - w) * len, cy + Math.sin(a - w) * len);
+    g.lineTo(cx + Math.cos(a + w) * len, cy + Math.sin(a + w) * len);
+    g.closePath(); g.fill();
+  }
+  const glow = g.createRadialGradient(cx, cy, 0, cx, cy, S * 0.26);
+  glow.addColorStop(0, 'rgba(255,255,255,.95)'); glow.addColorStop(0.07, 'rgba(255,246,225,.7)');
+  glow.addColorStop(0.3, 'rgba(120,190,255,.22)'); glow.addColorStop(0.6, 'rgba(130,110,255,.06)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const backdropMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 1.0, 1.0), depthWrite: false });
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), backdropMat);
+backdrop.position.set(0, 3.2, -32); backdrop.renderOrder = -1;
+camera.add(backdrop); scene.add(camera);
+
+/* HDR studio environment with coloured light strips -> crisp spectral reflections */
+function buildEnvironment() {
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x03050a);
+  const strip = (hex, power, w, h, pos) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(power), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); env.add(m);
+  };
+  strip(0xffffff, 9, 12, 0.5, [0, 9, 2]);
+  strip(0x38e1ff, 7, 7, 1.0, [-9, 3, 5]);
+  strip(0xa855f7, 6, 6, 1.4, [9, 2, -3]);
+  strip(0xffc46b, 7, 5, 0.9, [5, -6, 6]);
+  strip(0x2dd4bf, 4, 3, 7, [-7, -2, -6]);
+  strip(0xffffff, 4, 3, 3, [0, 0, 12]);
+  strip(0x818cf8, 4, 9, 0.6, [0, -9, -2]);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(env, 0.015).texture; pm.dispose(); return tex;
+}
+scene.environment = buildEnvironment();
+
+/* ---------- the 开 glyph ---------- */
+function rect(x0, y0, x1, y1) {
+  const s = new THREE.Shape();
+  s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.closePath(); return s;
+}
+function sweepShape() { // 撇: left stroke that sweeps down-left
+  const s = new THREE.Shape();
+  s.moveTo(-0.97, 1.40); s.lineTo(-0.55, 1.40); s.lineTo(-0.55, -0.05);
+  s.quadraticCurveTo(-0.58, -1.25, -1.62, -2.00);
+  s.lineTo(-1.98, -1.72);
+  s.quadraticCurveTo(-0.99, -0.95, -0.97, -0.05);
+  s.closePath(); return s;
+}
+// slightly different depths so overlapping strokes read as layered crystal (and never z-fight)
+const STROKES = [
+  { shape: rect(-1.72, 1.30, 1.72, 1.72), depth: 0.50 },  // top bar
+  { shape: rect(-2.08, 0.05, 2.08, 0.47), depth: 0.50 },  // lower bar
+  { shape: rect(0.58, -2.00, 1.00, 1.40), depth: 0.64 },  // right post
+  { shape: sweepShape(),                  depth: 0.64 },  // left sweep
+];
+
+const glass = new THREE.MeshPhysicalMaterial({
+  color: THEMES[0].tint, metalness: 0, roughness: 0.025,
+  transmission: 1, thickness: 0.7, ior: 1.62, dispersion: 10,
+  iridescence: 0.8, iridescenceIOR: 1.4, iridescenceThicknessRange: [180, 640],
+  clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1,
+  attenuationColor: new THREE.Color(0xd9f4ff), attenuationDistance: 4.5,
+  envMapIntensity: 2.6, emissive: new THREE.Color(0x0b2236), emissiveIntensity: 0.6,
+  polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+});
+const edgeMat = new THREE.LineBasicMaterial({
+  color: new THREE.Color(1.5, 1.9, 2.3), transparent: true, opacity: 0.55,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+});
+
+const glyph = new THREE.Group();
+const crystalMeshes = [];
+for (const { shape, depth } of STROKES) {
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth, curveSegments: 28, bevelEnabled: true,
+    bevelThickness: 0.09, bevelSize: 0.065, bevelSegments: 1,
+  });
+  geo.translate(0, 0, -depth / 2);
+  const mesh = new THREE.Mesh(geo, glass);
+  mesh.name = 'KaiCrystalStroke';
+  glyph.add(mesh); crystalMeshes.push(mesh);
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 22), edgeMat));
+}
+const GLYPH_Y = 0.75;
+glyph.position.y = GLYPH_Y;
+scene.add(glyph);
+
+/* ---------- light: hot core, ray burst, laser beams ---------- */
+function radialSprite(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => r.addColorStop(o, col));
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = radialSprite([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,250,235,.85)'], [0.45, 'rgba(160,220,255,.22)'], [1, 'rgba(0,0,0,0)']]);
+const sprite = (tex, scale, color = 0xffffff, opacity = 1) => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color, opacity, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  s.scale.setScalar(scale); return s;
+};
+
+const CORE = new THREE.Vector3(-0.05, 0.62, -0.55); // hot spot behind the glyph (local to glyph)
+const lightRig = new THREE.Group(); glyph.add(lightRig);
+const core = sprite(glowTex, 1.2, 0xffffff, 0.75); core.position.copy(CORE); lightRig.add(core);
+const halo = sprite(glowTex, 6.0, 0x9fdcff, 0.16); halo.position.copy(CORE); lightRig.add(halo);
+
+// ray burst (billboarded so it always reads as a flare behind the crystal)
+const rayVS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const rayFS = `uniform vec3 uColor; uniform float uOpacity; varying vec2 vUv;
+  void main(){ float along=pow(1.0-vUv.x,1.6); float across=pow(1.0-abs(vUv.y-0.5)*2.0,2.2);
+  gl_FragColor=vec4(uColor*along*across*uOpacity,1.0); }`;
+const burst = new THREE.Group(); const burstSpin = new THREE.Group(); burst.add(burstSpin);
+burst.position.copy(CORE); lightRig.add(burst);
+const rayMats = [];
+function buildRays(palette) {
+  burstSpin.clear(); rayMats.length = 0;
+  const rnd = mulberry32(7);
+  for (let i = 0; i < 46; i++) {
+    const len = 2.5 + rnd() * 6.5, wid = 0.03 + rnd() * 0.22;
+    const g = new THREE.PlaneGeometry(len, wid); g.translate(len / 2, 0, 0);
+    const col = new THREE.Color(palette[i % palette.length]).multiplyScalar(0.8 + rnd() * 1.0);
+    const m = new THREE.ShaderMaterial({ vertexShader: rayVS, fragmentShader: rayFS,
+      uniforms: { uColor: { value: col }, uOpacity: { value: 0.06 + rnd() * 0.18 } },
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    m.userData = { base: m.uniforms.uOpacity.value, phase: rnd() * 6.28, speed: 0.6 + rnd() * 1.8 };
+    const ray = new THREE.Mesh(g, m); ray.rotation.z = rnd() * Math.PI * 2;
+    burstSpin.add(ray); rayMats.push(m);
+  }
+}
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+buildRays(THEMES[0].rays);
+backdropMat.map = bakedBurstTexture(THEMES[0].rays);
+
+// incoming coherent laser beams from the left, striking the sweep stroke
+const beams = new THREE.Group(); glyph.add(beams);
+function laser(from, to, color, radius) {
+  const dir = new THREE.Vector3().subVectors(to, from); const len = dir.length();
+  const g = new THREE.CylinderGeometry(radius, radius, len, 12, 1, true); g.rotateZ(Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.2),
+    transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.copy(from).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.normalize());
+  beams.add(m);
+  const hit = sprite(glowTex, 0.9, color, 0.9); hit.position.copy(to); beams.add(hit);
+}
+laser(new THREE.Vector3(-12, 1.55, 0.05), new THREE.Vector3(-1.04, 0.95, 0.05), 0xffffff, 0.009);
+laser(new THREE.Vector3(-12, -0.15, 0.0), new THREE.Vector3(-1.08, -0.35, 0.0), 0xdff6ff, 0.008);
+// faint refracted paths inside the crystal toward the hot core
+laser(new THREE.Vector3(-1.04, 0.95, 0.05), new THREE.Vector3(CORE.x, CORE.y, 0.0), 0xbfe9ff, 0.008);
+laser(new THREE.Vector3(-1.08, -0.35, 0.0), new THREE.Vector3(CORE.x, CORE.y, 0.0), 0xe9d5ff, 0.007);
+
+/* ---------- starfield, sparkles, nebula ---------- */
+const dotTex = radialSprite([[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,.6)'], [1, 'rgba(255,255,255,0)']]);
+function points(count, spread, size, color, opacity, inner = 0) {
+  const pos = new Float32Array(count * 3); const rnd = mulberry32(count);
+  for (let i = 0; i < count; i++) {
+    const r = inner + rnd() * spread, th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
+    const z = inner ? -(Math.abs(r * Math.cos(ph)) + 12) : r * Math.cos(ph);
+    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), z], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ map: dotTex, size, color, opacity, transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+}
+const stars = points(2200, 40, 0.16, 0xcfe6ff, 0.8, 25); scene.add(stars);
+const sparkles = points(160, 3.2, 0.07, 0xffe7b0, 0.9); sparkles.position.copy(glyph.position); scene.add(sparkles);
+const nebTex = radialSprite([[0, 'rgba(255,255,255,.55)'], [0.5, 'rgba(255,255,255,.12)'], [1, 'rgba(0,0,0,0)']]);
+[[0x6d28d9, -9, 4, -22, 26], [0x0e7490, 10, -3, -24, 28], [0x1d4ed8, 2, 9, -30, 30]].forEach(([c, x, y, z, s]) => {
+  const n = sprite(nebTex, s, c, 0.28); n.position.set(x, y, z); scene.add(n);
+});
+
+/* ---------- post-processing ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 0.86);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- UI ---------- */
+const $ = (id) => document.getElementById(id);
+$('b-sway').onclick = (e) => { sway = !sway; e.target.classList.toggle('on', sway); };
+$('b-beams').onclick = (e) => { beams.visible = !beams.visible; e.target.classList.toggle('on', beams.visible); };
+$('b-theme').onclick = (e) => {
+  themeIdx = (themeIdx + 1) % THEMES.length; const t = THEMES[themeIdx];
+  buildRays(t.rays); glass.color.set(t.tint); e.target.textContent = 'Theme: ' + t.name;
+  backdropMat.map.dispose(); backdropMat.map = bakedBurstTexture(t.rays); backdropMat.needsUpdate = true;
+};
+$('b-reset').onclick = () => { camera.position.copy(HOME); controls.target.set(0, 0, 0); };
+$('b-png').onclick = () => {
+  composer.render();
+  const a = document.createElement('a'); a.download = 'openlight_kai_crystal_prism.png';
+  a.href = renderer.domElement.toDataURL('image/png'); a.click();
+};
+$('b-glb').onclick = () => {
+  const exportGroup = new THREE.Group();
+  crystalMeshes.forEach((m) => { const c = new THREE.Mesh(m.geometry, glass); c.position.y = 0; exportGroup.add(c); });
+  new GLTFExporter().parse(exportGroup, (buf) => {
+    const a = document.createElement('a'); a.download = 'openlight_kai_crystal_prism.glb';
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' })); a.click();
+  }, console.error, { binary: true });
+};
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- animate ---------- */
+const clock = new THREE.Clock();
+let swayAngle = 0;
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  if (sway) swayAngle = Math.sin(t * 0.35) * 0.42;
+  glyph.rotation.y = swayAngle;
+  glyph.rotation.x = Math.sin(t * 0.23) * 0.06;
+  glyph.position.y = GLYPH_Y + Math.sin(t * 0.8) * 0.05;
+
+  burst.quaternion.copy(glyph.quaternion).invert().multiply(camera.quaternion); // billboard in glyph space
+  burstSpin.rotation.z = t * 0.035;
+  for (const m of rayMats) m.uniforms.uOpacity.value = m.userData.base * (0.75 + 0.25 * Math.sin(t * m.userData.speed + m.userData.phase));
+  const pulse = 1 + Math.sin(t * 2.2) * 0.06; core.scale.setScalar(1.2 * pulse);
+  sparkles.rotation.y = t * 0.05; stars.rotation.y = t * 0.004;
+
+  controls.update();
+  composer.render();
+});
+$('loading').remove();
+</script>
+</body>
+</html>
